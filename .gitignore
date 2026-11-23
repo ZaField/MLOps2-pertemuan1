@@ -1,0 +1,10 @@
+data/
+__pycache__/
+.ipynb_checkpoints
+.venv/
+.venv_fresh/
+*.pyc
+*.png
+*.py
+executed.ipynb
+*.ipynb_checkpoints
