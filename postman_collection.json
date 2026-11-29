@@ -1,0 +1,139 @@
+{
+  "info": {
+    "name": "Fraud Prediction API - /predict",
+    "description": "MLOps2-pertemuan1 assignment. POST /predict protected by static X-API-Key. Model: fraud-lgbm (LGBMClassifier inside a scikit-learn Pipeline), exported as models/fraud-lgbm.joblib.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000", "description": "Run: uvicorn app:app --host 127.0.0.1 --port 8000 (or Docker: -p 8000:8000 -e API_KEY=...)" },
+    { "key": "api_key", "value": "dev-api-key-123", "description": "static X-API-Key value (default; override with API_KEY env var)" }
+  ],
+  "item": [
+    {
+      "name": "health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health",
+        "description": "No auth required. Expect 200 { \"status\": \"ok\" }"
+      },
+      "response": []
+    },
+    {
+      "name": "predict - valid key (real fraud row, expect 200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-API-Key", "value": "{{api_key}}", "description": "static security key" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"income\": 0.10086223980724364,\n  \"name_email_similarity\": 0.922,\n  \"prev_address_months_count\": 17,\n  \"current_address_months_count\": 21,\n  \"customer_age\": 34,\n  \"days_since_request\": 0.021,\n  \"intended_balcon_amount\": 398.0,\n  \"payment_type\": \"AA\",\n  \"zip_count_4w\": 12,\n  \"velocity_6h\": 1500.0,\n  \"velocity_24h\": 2000.0,\n  \"velocity_4w\": 3000.0,\n  \"bank_branch_count_8w\": 2,\n  \"date_of_birth_distinct_emails_4w\": 3,\n  \"employment_status\": \"CA\",\n  \"credit_risk_score\": 210,\n  \"email_is_free\": 0,\n  \"housing_status\": \"BB\",\n  \"phone_home_valid\": 1,\n  \"phone_mobile_valid\": 1,\n  \"bank_months_count\": 60,\n  \"has_other_cards\": 1,\n  \"proposed_credit_limit\": 5000.0,\n  \"foreign_request\": 0,\n  \"source\": \"INTERNET\",\n  \"session_length_in_minutes\": 10.5,\n  \"device_os\": \"windows\",\n  \"keep_alive_session\": 1,\n  \"device_distinct_emails_8w\": 1\n}"
+        },
+        "url": "{{base_url}}/predict",
+        "description": "Input: 29 RAW features (all required; missing -> 422). The server derives the 6 *_missing flags itself. Output: {model_name, model_version, fraud_score, is_fraud, threshold}"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"model_name\": \"fraud-lgbm\",\n  \"model_version\": \"6dbe61c3f17f\",\n  \"fraud_score\": 0.4028583310241792,\n  \"is_fraud\": true,\n  \"threshold\": 0.030399907948830806\n}"
+        }
+      ]
+    },
+    {
+      "name": "predict - valid key (real non-fraud row, expect 200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-API-Key", "value": "{{api_key}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"income\": 0.3,\n  \"name_email_similarity\": 0.986506310633034,\n  \"prev_address_months_count\": -1,\n  \"current_address_months_count\": 25,\n  \"customer_age\": 40,\n  \"days_since_request\": 0.0067353870811739,\n  \"intended_balcon_amount\": 102.45371092469456,\n  \"payment_type\": \"AA\",\n  \"zip_count_4w\": 1059,\n  \"velocity_6h\": 13096.035018400871,\n  \"velocity_24h\": 7850.955007125409,\n  \"velocity_4w\": 6742.080561007602,\n  \"bank_branch_count_8w\": 5,\n  \"date_of_birth_distinct_emails_4w\": 5,\n  \"employment_status\": \"CB\",\n  \"credit_risk_score\": 163,\n  \"email_is_free\": 1,\n  \"housing_status\": \"BC\",\n  \"phone_home_valid\": 0,\n  \"phone_mobile_valid\": 1,\n  \"bank_months_count\": 9,\n  \"has_other_cards\": 0,\n  \"proposed_credit_limit\": 1500.0,\n  \"foreign_request\": 0,\n  \"source\": \"INTERNET\",\n  \"session_length_in_minutes\": 16.224843433978073,\n  \"device_os\": \"linux\",\n  \"keep_alive_session\": 1,\n  \"device_distinct_emails_8w\": 1\n}"
+        },
+        "url": "{{base_url}}/predict"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"model_name\": \"fraud-lgbm\",\n  \"model_version\": \"6dbe61c3f17f\",\n  \"fraud_score\": 0.0018534795549989317,\n  \"is_fraud\": false,\n  \"threshold\": 0.030399907948830806\n}"
+        }
+      ]
+    },
+    {
+      "name": "predict - wrong key (expect 401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-API-Key", "value": "wrong-key" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}\n"
+        },
+        "url": "{{base_url}}/predict"
+      },
+      "response": [
+        {
+          "name": "401 Unauthorized",
+          "status": "Unauthorized",
+          "code": 401,
+          "body": "{\n  \"detail\": {\n    \"error\": \"unauthorized\",\n    \"message\": \"invalid or missing x-api-key header\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "predict - missing key (expect 401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}\n"
+        },
+        "url": "{{base_url}}/predict"
+      },
+      "response": [
+        {
+          "name": "401 Unauthorized",
+          "status": "Unauthorized",
+          "code": 401,
+          "body": "{\n  \"detail\": {\n    \"error\": \"unauthorized\",\n    \"message\": \"invalid or missing x-api-key header\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "predict - missing feature (expect 422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-API-Key", "value": "{{api_key}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"income\": 0.3,\n  \"name_email_similarity\": 0.9865\n}"
+        },
+        "url": "{{base_url}}/predict"
+      },
+      "response": [
+        {
+          "name": "422 Unprocessable Entity",
+          "status": "Unprocessable Entity",
+          "code": 422,
+          "body": "{\n  \"detail\": [\n    {\n      \"type\": \"missing\",\n      \"loc\": [\"body\", \"credit_risk_score\"],\n      \"msg\": \"Field required\"\n    }\n  ]\n}"
+        }
+      ]
+    }
+  ]
+}
