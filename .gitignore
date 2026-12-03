@@ -5,6 +5,5 @@ __pycache__/
 .venv_fresh/
 *.pyc
 *.png
-*.py
 executed.ipynb
 *.ipynb_checkpoints
